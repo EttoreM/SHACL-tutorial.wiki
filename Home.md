@@ -1,8 +1,8 @@
-# Why SHACL?
+# 1. Why SHACL?
 
-## What problems it solves, typical use cases, who should use it
+## 1.1 What problems it solves, typical use cases, who should use it
 
-### The problem SHACL solves (in plain terms)
+### 1.1.1 The problem SHACL solves (in plain terms)
 
 RDF lets you say almost anything about anything. That freedom is powerful—but it also means your data can become messy, inconsistent, or incomplete. Teams end up asking:
 
@@ -17,7 +17,7 @@ RDF lets you say almost anything about anything. That freedom is powerful—but 
 * A validator checks your data graph and returns a **report** of warnings/errors.
 * You can block bad data from moving further down your pipeline or help authors fix issues early.
 
-### Why not just use schemas, OWL, or documentation?
+### 1.1.2 Why not just use schemas, OWL, or documentation?
 
 * **Documentation** explains intent but can’t enforce it.
 * **OWL** is about **logical entailment** (what *follows* from your data) rather than strict data quality rules (e.g., “must have exactly one label in English”). OWL can’t comfortably express many pragmatic constraints you need in practice (exact cardinalities across properties, regex patterns, cross-field checks, “closed world” expectations).
@@ -31,7 +31,7 @@ In short: **OWL reasons; SHACL validates.** They’re complementary, and often u
 
 ---
 
-### Typical use cases (with tangible wins)
+### 1.1.3 Typical use cases (with tangible wins)
 
 1. **Ingest validation for data pipelines**
    Before new RDF lands in your triplestore or knowledge graph, run SHACL to catch:
@@ -71,7 +71,7 @@ In short: **OWL reasons; SHACL validates.** They’re complementary, and often u
 
 ---
 
-### Concrete problems SHACL handles well
+### 1.1.4 Concrete problems SHACL handles well
 
 * **Cardinality:** `ex:Person` must have exactly one `foaf:name` (`sh:minCount = 1`, `sh:maxCount = 1`).
 * **Datatypes:** `ex:birthDate` is an `xsd:date`, not a string.
@@ -85,7 +85,7 @@ In short: **OWL reasons; SHACL validates.** They’re complementary, and often u
 
 ---
 
-### Who should use SHACL?
+### 1.1.5 Who should use SHACL?
 
 * **Data engineers / pipeline owners** who need hard quality gates before loading to production.
 * **Knowledge graph modelers** who want a reproducible, testable way to encode modeling decisions.
@@ -98,7 +98,7 @@ If you work with RDF (or will consume RDF from others), SHACL is a strong fit.
 
 ---
 
-### Quick mental model: how it feels in practice
+### 1.1.6 Quick mental model: how it feels in practice
 
 * You maintain a **“shapes graph”** (your rules) alongside your **“data graph.”**
 * You run a validator (CLI, library, or UI).
@@ -108,7 +108,7 @@ If you work with RDF (or will consume RDF from others), SHACL is a strong fit.
 
 ---
 
-### What you *don’t* need to decide now
+### 1.1.7 What you *don’t* need to decide now
 
 * You don’t have to model everything day one. Start with the **80/20 constraints** (cardinality, datatype, class, patterns).
 * You can adopt **gradual severities**: begin with **Warnings** to learn, then promote to **Violations** once the team is ready.
@@ -116,7 +116,7 @@ If you work with RDF (or will consume RDF from others), SHACL is a strong fit.
 
 ---
 
-### TL;DR
+### 1.1.8 TL;DR
 
 Use SHACL when you want **consistent, trustworthy RDF**—with rules that are **explicit, testable, and automatable**. It turns “we hope the data is fine” into “we know it is,” and that confidence scales from a single dataset to an enterprise knowledge graph.
 
