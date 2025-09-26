@@ -104,6 +104,6 @@ ex:OrganizationIdIsPIDPermalink
 
 The statement `sh:targetNode schema:Organization ;` targets the **class** `schema:Organization` (note the difference from `sh:targetClass schema:Organization`, which would target all _instances_ of that class).
 
-The statement `sh:path [ sh:inversePath rdf:type ] ;` traverses the property `rdf:type` in the inverse direction, yielding all instances of that class (the subjects of `?s rdf:type schema:Organization`). Using this approach, those instance nodes are treated as the **value nodes** of the property shape, so the pattern is applied to the string form of their IRIs.
+The statement `sh:path [ sh:inversePath rdf:type ] ;` traverses the property `rdf:type` in the inverse direction, yielding all instances of that class (the subjects of `?s rdf:type schema:Organization`). With this approach—rather than using `sh:targetClass schema:Organization`—the property shape evaluates those instances, effectively treating each one as the _value_ of its own IRI.
 
 The rest of the code checks that these values conform to specific regex patterns that qualify them as valid permalinks.
