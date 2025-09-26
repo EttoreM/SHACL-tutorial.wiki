@@ -61,39 +61,50 @@ In particular we want to check that the IRIs of nodes representing Organizations
 
 ```turtle
 @prefix sh:     <http://www.w3.org/ns/shacl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix schema: <http://schema.org/> .
 @prefix ex:     <http://example.org/shapes#> .
 
 ex:OrganizationIdIsPIDPermalink
   a sh:NodeShape ;
-  sh:name "Organizations value restriction" ;
-  sh:description "An Organization `@id` should be a PID permalink (ROR, ISNI, or Wikidata)." ;
+  sh:name "Organization IRI must be a PID permalink" ;
+  sh:description "An Organization’s @id SHOULD be a PID permalink (ROR, ISNI, or Wikidata)." ;
+  sh:severity sh:Warning ;
 
-  # Target the CLASS node; values are all subjects with rdf:type schema:Organization
+  # 1) Start from the class IRI itself (not its instances).
   sh:targetNode schema:Organization ;
 
+  # 2) Walk inverse rdf:type to reach all instances of schema:Organization.
+  #    The value nodes here are the instance nodes themselves.
   sh:property [
     a sh:PropertyShape ;
-    sh:name "Organization URI value" ;
-    sh:description "Check that the Organization entity URI (@id) is a PID permalink." ;
+    sh:name "Organization instance IRI" ;
+    sh:description "Each Organization instance IRI SHOULD be a PID permalink." ;
 
-    # From the class node, walk inverse rdf:type to all instances
     sh:path [ sh:inversePath rdf:type ] ;
 
-    # Require at least one instance (prevents empty graphs from 'passing')
-    sh:minCount 1 ;
+    # Optional: require at least one instance; remove if you don't want
+    # an empty graph (no Organizations) to be reported.
+    # sh:minCount 1 ;
 
-    # Regex over the string form of the instance IRI
-    sh:pattern "^(?:https://(?:ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}|isni\\.org/isni/\\d{15}[\\dX]|(?:www\\.)?wikidata\\.org/entity/Q\\d+))$" ;
+    # Ensure we are checking IRIs (not blank nodes).
+    sh:nodeKind sh:IRI ;
+
+    # Match the string form of the IRI against approved PID patterns.
+    # - ROR: https://ror.org/0XXXXXXX## (Crockford base32 + 2 digits)
+    # - ISNI: https://isni.org/isni/NNNNNNNNNNNNNNNX (X allowed as checksum)
+    # - Wikidata: https://www.wikidata.org/entity/Q<digits> (or without www)
+    sh:pattern "^(?:https://ror\\.org/0[0-9a-hjkmnp-tv-z]{6}[0-9]{2}|https://isni\\.org/isni/\\d{15}[\\dX]|https://(?:www\\.)?wikidata\\.org/entity/Q[1-9]\\d*)$" ;
     sh:flags "i" ;
 
-    sh:message "Organization @id SHOULD be a PID permalink (ROR/ISNI/Wikidata)." ;
+    sh:message "Organization @id SHOULD be a PID permalink (ROR, ISNI, or Wikidata)." ;
   ] .
+
 ```
 
-The statement `sh:targetNode schema:Organization ;` targets the class `schema:Organization` (please, note the difference with `sh:targetClass schema:Organization` that would target instead all the node _instances_ of that class).
+The statement `sh:targetNode schema:Organization ;` targets the **class** `schema:Organization` (note the difference from `sh:targetClass schema:Organization`, which would target all _instances_ of that class).
 
-The statement `sh:path [ sh:inversePath rdf:type ] ;` traverses the attribute `rdf:type` in inverse direction. This results is all the instances of that class (the subjects of `?s rdf:type schema:Organization`). This may seem equivalent to use `sh.subjectOf` but the difference is that what is actually returned are the _values_ of the IRI of the subjects, not the whole instances.
+The statement `sh:path [ sh:inversePath rdf:type ] ;` traverses the attribute `rdf:type` in the inverse direction, yielding all instances of that class (the subjects of `?s rdf:type schema:Organization`). This may seem equivalent to use `sh.subjectOf` but the difference is that what is actually returned are the _values_ of the IRI of the subjects, not the whole instances.
 
 So, what the script does is:
 1. starting from the class `schema:Organization` as the `sh:targetNode` of the shape;
