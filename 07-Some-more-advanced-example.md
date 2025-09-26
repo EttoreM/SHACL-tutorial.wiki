@@ -1,5 +1,3 @@
-## Reverse property
-
 ### Using SPARQL to select the target of a `sh:NodeShape`
 
 Sometimes we need to apply rules to nodes that satisfy some constraints. Depending on the complexity of those constraints, selecting target nodes with core SHACL can be cumbersome and lead to convoluted shapes. `sh:SPARQLTarget` lets us fine-tune target selection using a SPARQL queries.
